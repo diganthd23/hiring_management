@@ -61,6 +61,14 @@ def upload_resume():
                 "data": {},
                 "message": "Selected Job does not exist."
             }), 404
+
+        # Block applications to closed/filled jobs
+        if getattr(job, 'is_closed', False):
+            return jsonify({
+                "success": False,
+                "data": {},
+                "message": f"This position has been filled. {job.hiring_limit} candidate(s) have already been hired for this role."
+            }), 400
             
         if not file or not allowed_file(file.filename):
             return jsonify({

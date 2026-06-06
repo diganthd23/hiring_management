@@ -25,6 +25,18 @@
         </div>
     </div>
     
+    <!-- Admin stats -->
+    <div id="admin-stats" class="flex gap-4 pt-4">
+        <div class="glass-card p-4 rounded-2xl border border-white/5 flex-1">
+            <div class="text-xs text-gray-400">Total Hired</div>
+            <div id="stat-total-hired" class="text-2xl font-bold text-white">0</div>
+        </div>
+        <div class="glass-card p-4 rounded-2xl border border-white/5 w-48">
+            <div class="text-xs text-gray-400">Jobs Closed</div>
+            <div id="stat-jobs-closed" class="text-2xl font-bold text-white">0</div>
+        </div>
+    </div>
+    
     <!-- SECTION 1: JOB MANAGEMENT TAB -->
     <div id="tab-content-jobs" class="space-y-6">
         <div class="flex justify-between items-center">
@@ -158,6 +170,15 @@
                     <label for="job-apt-thresh" class="font-semibold text-gray-400">Aptitude Score Threshold (%)</label>
                     <input type="number" step="1" id="job-apt-thresh" value="50" required class="w-full glass-input py-2 px-3 rounded-lg">
                 </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-gray-400 block">
+                        Hiring Limit
+                        <span class="text-gray-500 font-normal ml-1">(leave blank for unlimited)</span>
+                    </label>
+                    <input type="number" id="input-hiring-limit" min="1" max="1000"
+                           class="w-full glass-input py-2.5 px-4 rounded-xl text-sm"
+                           placeholder="e.g. 5">
+                </div>
             </div>
             
             <div class="space-y-1.5">
@@ -286,7 +307,13 @@
                     grid.innerHTML = '<div class="text-center col-span-2 py-12 text-gray-500">No active job listings.</div>';
                     return;
                 }
-                
+
+                // update admin stats
+                const totalHired = jobs.reduce((acc, j) => acc + (j.hired_count || 0), 0);
+                const closedCount = jobs.filter(j => j.is_closed).length;
+                document.getElementById('stat-total-hired').innerText = totalHired;
+                document.getElementById('stat-jobs-closed').innerText = closedCount;
+
                 grid.innerHTML = '';
                 jobs.forEach(job => {
                     const card = document.createElement('div');
@@ -299,23 +326,25 @@
                     card.innerHTML = `
                         <div class="space-y-2">
                             <div class="flex justify-between items-start">
-                                <h4 class="text-base font-bold text-white">${job.title}</h4>
+                                <h4 class="text-base font-bold text-white">
+                                    ${job.title}
+                                    ${job.is_closed ? '<span class="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-danger/20 text-danger border border-danger/20">CLOSED</span>' : '<span class="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-success/20 text-success border border-success/20">OPEN</span>'}
+                                </h4>
                                 <span class="text-[10px] font-bold py-0.5 px-2 bg-primary/20 text-primary rounded-md capitalize">${job.category}</span>
                             </div>
                             <p class="text-xs text-gray-400 line-clamp-3 leading-normal">${job.description}</p>
                             <div class="flex flex-wrap gap-1.5 pt-2">${skillsHtml}</div>
                             
-                            <div class="flex gap-4 text-[10px] text-gray-500 pt-1">
+                            <div class="flex gap-4 text-[10px] text-gray-500 pt-1 items-center">
                                 <span>Aptitude: <b>${job.time_limit}m</b> (${job.question_count} Qs)</span>
                                 <span>Resume cut: <b>${job.resume_threshold}%</b></span>
                                 <span>Aptitude cut: <b>${job.aptitude_threshold}%</b></span>
+                                <span class="ml-auto text-xs text-gray-400">${job.hired_count || 0} / ${job.hiring_limit !== null && job.hiring_limit !== undefined ? job.hiring_limit : 'unlimited'} hired</span>
                             </div>
                         </div>
                         
                         <div class="flex gap-2.5 pt-4 border-t border-white/5">
-                            <button onclick="editJob(${job.id})" class="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 font-semibold py-1.5 rounded-lg text-xs transition border border-white/5">
-                                Edit Posting
-                            </button>
+                            ${job.is_closed ? `<button class="flex-1 bg-white/5 text-gray-400 font-semibold py-1.5 rounded-lg text-xs transition border border-white/5 opacity-50 cursor-not-allowed" disabled>Edit Posting</button>` : `<button onclick="editJob(${job.id})" class="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 font-semibold py-1.5 rounded-lg text-xs transition border border-white/5">Edit Posting</button>`}
                             <button onclick="deleteJob(${job.id})" class="bg-danger/10 hover:bg-danger text-danger hover:text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition border border-danger/10">
                                 Delete
                             </button>
@@ -347,6 +376,7 @@
             document.getElementById('job-apt-thresh').value = job.aptitude_threshold;
             document.getElementById('job-skills').value = job.required_skills.join(', ');
             document.getElementById('job-desc').value = job.description;
+            document.getElementById('input-hiring-limit').value = job.hiring_limit !== null && job.hiring_limit !== undefined ? job.hiring_limit : '';
         } else {
             title.innerText = 'Create Job Posting';
             document.getElementById('job-modal-id').value = '';
@@ -358,6 +388,7 @@
             document.getElementById('job-apt-thresh').value = 50;
             document.getElementById('job-skills').value = '';
             document.getElementById('job-desc').value = '';
+            document.getElementById('input-hiring-limit').value = '';
         }
         document.getElementById('job-modal').classList.remove('hidden');
     }
@@ -377,11 +408,14 @@
         const aptitude_threshold = parseFloat(document.getElementById('job-apt-thresh').value);
         const skillsRaw = document.getElementById('job-skills').value;
         const description = document.getElementById('job-desc').value;
+        const hiringLimitRaw = document.getElementById('input-hiring-limit').value;
+        const hiring_limit = hiringLimitRaw ? parseInt(hiringLimitRaw) : null;
         
         // Parse skills
         const required_skills = skillsRaw.split(',').map(s => s.trim()).filter(s => s !== '');
         
         const payload = { title, category, time_limit, question_count, resume_threshold, aptitude_threshold, required_skills, description };
+        payload.hiring_limit = hiring_limit;
         
         let method = 'POST';
         let url = '/api/admin/jobs';

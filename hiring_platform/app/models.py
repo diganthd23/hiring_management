@@ -58,8 +58,23 @@ class Job(db.Model):
     question_count = db.Column(db.Integer, nullable=False, default=10)
     resume_threshold = db.Column(db.Float, nullable=False, default=50.0)
     aptitude_threshold = db.Column(db.Float, nullable=False, default=50.0)
+    hiring_limit = db.Column(db.Integer, nullable=True, default=None)
     
     applications = db.relationship('Application', backref='job', lazy=True, cascade="all, delete-orphan")
+
+    @property
+    def hired_count(self):
+        from app.models import Application
+        try:
+            return Application.query.filter_by(job_id=self.id, status='selected').count()
+        except Exception:
+            return 0
+
+    @property
+    def is_closed(self):
+        if self.hiring_limit is None:
+            return False
+        return self.hired_count >= self.hiring_limit
 
     def to_dict(self):
         return {
@@ -74,7 +89,10 @@ class Job(db.Model):
             'time_limit': self.time_limit,
             'question_count': self.question_count,
             'resume_threshold': self.resume_threshold,
-            'aptitude_threshold': self.aptitude_threshold
+            'aptitude_threshold': self.aptitude_threshold,
+            'hiring_limit': self.hiring_limit,
+            'hired_count': self.hired_count,
+            'is_closed': self.is_closed
         }
 
 class Application(db.Model):

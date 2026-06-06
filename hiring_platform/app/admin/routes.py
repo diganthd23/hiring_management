@@ -57,6 +57,14 @@ def create_job():
         question_count = data.get('question_count', 10)
         resume_threshold = data.get('resume_threshold', 50.0)
         aptitude_threshold = data.get('aptitude_threshold', 50.0)
+        hiring_limit = data.get('hiring_limit', None)
+        if hiring_limit == '':
+            hiring_limit = None
+        if hiring_limit is not None:
+            try:
+                hiring_limit = int(hiring_limit)
+            except Exception:
+                hiring_limit = None
         
         # Validation: title and description must not be empty
         if not title or not title.strip():
@@ -95,7 +103,8 @@ def create_job():
             time_limit=time_limit,
             question_count=question_count,
             resume_threshold=resume_threshold,
-            aptitude_threshold=aptitude_threshold
+            aptitude_threshold=aptitude_threshold,
+            hiring_limit=hiring_limit
         )
         
         db.session.add(job)
@@ -149,6 +158,17 @@ def modify_job(job_id):
         job.question_count = data.get('question_count', job.question_count)
         job.resume_threshold = data.get('resume_threshold', job.resume_threshold)
         job.aptitude_threshold = data.get('aptitude_threshold', job.aptitude_threshold)
+        # Update hiring_limit if provided
+        if 'hiring_limit' in data:
+            hl = data.get('hiring_limit')
+            if hl == '':
+                job.hiring_limit = None
+            else:
+                try:
+                    job.hiring_limit = int(hl)
+                except Exception:
+                    # keep existing if conversion fails
+                    job.hiring_limit = job.hiring_limit
         
         db.session.commit()
         

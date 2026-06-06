@@ -230,7 +230,9 @@
                 openJobs.forEach(job => {
                     const opt = document.createElement('option');
                     opt.value = job.id;
-                    opt.innerText = job.title;
+                    const limitText = job.hiring_limit !== null && job.hiring_limit !== undefined ? job.hiring_limit : '∞';
+                    opt.innerText = job.is_closed ? `${job.title} — FILLED (${job.hired_count || 0}/${limitText})` : job.title;
+                    if (job.is_closed) opt.disabled = true;
                     dropdown.appendChild(opt);
                 });
             } else {
@@ -251,6 +253,14 @@
 
         const job = openJobs.find(j => j.id == jobId);
         if (job) {
+            if (job.is_closed) {
+                const limitText = job.hiring_limit !== null && job.hiring_limit !== undefined ? job.hiring_limit : '∞';
+                showToast(`This position has been filled (${job.hired_count || 0}/${limitText}). Applications are closed.`, 'error');
+                document.getElementById('select-job').value = '';
+                panel.classList.add('hidden');
+                return;
+            }
+
             document.getElementById('job-detail-title').innerText = job.title;
             document.getElementById('job-detail-desc').innerText = job.description;
             document.getElementById('job-detail-resume-thresh').innerText = `${job.resume_threshold}%`;
