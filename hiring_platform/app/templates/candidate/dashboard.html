@@ -1,0 +1,785 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard - TalentAI{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-10 w-full space-y-10">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white">My Career Dashboard</h1>
+            <p class="text-gray-400 text-sm">Apply for open roles, complete evaluations, and track your hiring progress.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-500">Last Synced: Just now</span>
+            <button onclick="loadDashboardData()" class="p-2 bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 text-gray-300 hover:text-white transition" title="Refresh Dashboard">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Left Column: Apply Panel -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="glass-card p-6 md:p-8 rounded-3xl space-y-6">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="briefcase" class="text-primary w-5 h-5"></i>
+                    Apply for a Position
+                </h3>
+
+                <div class="space-y-2">
+                    <label for="select-job" class="text-xs font-semibold text-gray-400 block">Select Open Job</label>
+                    <div class="relative">
+                        <select id="select-job" onchange="onJobSelected()"
+                                class="w-full glass-input py-2.5 pl-4 pr-10 rounded-xl text-sm appearance-none cursor-pointer">
+                            <option value="">-- Choose an Open Role --</option>
+                        </select>
+                        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 pointer-events-none">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div id="job-details-panel" class="hidden glass-card p-4 rounded-2xl border border-white/5 space-y-3 bg-white/[0.01]">
+                    <h4 id="job-detail-title" class="text-sm font-bold text-gray-200">Job Title</h4>
+                    <p id="job-detail-desc" class="text-gray-400 text-xs leading-normal">Description...</p>
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-semibold text-gray-500 block uppercase">Required Skills</span>
+                        <div id="job-detail-skills" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="flex gap-4 pt-1">
+                        <div>
+                            <span class="text-[10px] font-semibold text-gray-500 block uppercase">Resume Thresh</span>
+                            <span id="job-detail-resume-thresh" class="text-xs font-bold text-secondary">50%</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-semibold text-gray-500 block uppercase">Test Thresh</span>
+                            <span id="job-detail-apt-thresh" class="text-xs font-bold text-secondary">50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <span class="text-xs font-semibold text-gray-400 block">Upload Resume (PDF/DOCX)</span>
+                    <div id="dropzone"
+                         class="border-2 border-dashed border-white/10 hover:border-primary/50 transition duration-300 rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center justify-center gap-2 group relative">
+                        <input type="file" id="input-resume-file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
+                        <div class="bg-primary/5 p-3 rounded-full text-primary border border-primary/10 group-hover:scale-110 transition-transform">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-xs font-semibold text-gray-300">Drag & Drop or click to browse</div>
+                        <div class="text-[10px] text-gray-500">Supports PDF, DOCX up to 10MB</div>
+                    </div>
+                </div>
+
+                <div id="upload-status-panel" class="hidden space-y-3">
+                    <div id="progress-bar-container" class="space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400" id="upload-status-text">Uploading resume...</span>
+                            <span class="font-bold text-primary" id="upload-percentage">0%</span>
+                        </div>
+                        <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden border border-white/5">
+                            <div id="upload-progress-fill" class="bg-primary h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <div id="upload-match-preview" class="hidden glass-card p-4 rounded-2xl border border-success/20 bg-success/5 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-sm font-bold text-success">NLP Parsing Complete</h4>
+                            <span id="upload-match-score" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-success/20 text-success">85% Match</span>
+                        </div>
+                        <p id="upload-match-feedback" class="text-gray-300 text-xs leading-normal">Feedback...</p>
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-semibold text-gray-400 block uppercase">Matched Skills</span>
+                            <div id="upload-matched-skills" class="flex flex-wrap gap-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Applications Pipeline List -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="glass-card p-6 md:p-8 rounded-3xl space-y-6 min-h-[400px]">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="layers" class="text-secondary w-5 h-5"></i>
+                    Active Applications
+                </h3>
+
+                <div id="applications-list" class="space-y-6">
+                    <div class="flex flex-col items-center justify-center py-20 gap-4 text-gray-500">
+                        <span class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></span>
+                        <p class="text-sm">Fetching your applications pipeline...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interview Modal -->
+<div id="interview-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-darkBg/80 backdrop-blur-md hidden">
+    <div class="w-full max-w-2xl glass-card rounded-3xl p-6 md:p-8 border border-white/10 space-y-6 relative shadow-2xl">
+        <button onclick="closeInterviewModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2 hover:bg-white/5 rounded-xl transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="space-y-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="video" class="text-success w-5 h-5"></i>
+                Conversational AI Audio Interview
+            </h3>
+            <p class="text-gray-400 text-xs">Record your spoken response in the browser or upload an MP3/WAV file.</p>
+        </div>
+
+        <input type="hidden" id="modal-app-id">
+
+        <div class="md:flex md:space-x-6">
+            <!-- Left Column: prompts + controls -->
+            <div class="md:w-2/3 space-y-4">
+                <div class="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-4">
+                    <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Interview Prompts (Answer all in 1-2 minutes)</h4>
+                    <div class="space-y-3 text-xs leading-relaxed text-gray-300">
+                        <p><b>1. Technical:</b> Describe your experience building web applications. How do you optimize API or database query performance?</p>
+                        <p><b>2. Scenario Adaptability:</b> Describe a time when a critical server error occurred under your watch. What did you do?</p>
+                        <p><b>3. Behavioral:</b> How do you communicate asynchronously with team members when working on tight sprint deadlines?</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center p-6 border border-white/5 rounded-2xl bg-white/[0.01] gap-4">
+                    <div id="recorder-visual" class="h-10 flex items-center gap-1.5 hidden">
+                        <span class="w-1.5 h-3 bg-success rounded-full animate-pulse"></span>
+                        <span class="w-1.5 h-6 bg-success rounded-full animate-pulse" style="animation-delay: 0.1s"></span>
+                        <span class="w-1.5 h-8 bg-success rounded-full animate-pulse" style="animation-delay: 0.2s"></span>
+                        <span class="w-1.5 h-5 bg-success rounded-full animate-pulse" style="animation-delay: 0.3s"></span>
+                        <span class="w-1.5 h-2 bg-success rounded-full animate-pulse" style="animation-delay: 0.4s"></span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <button id="btn-start-record" onclick="startRecording()" class="bg-success hover:bg-emerald-600 text-white font-semibold py-3 px-6 rounded-xl flex items-center gap-2 transition hover-lift">
+                            <i data-lucide="mic" class="w-4 h-4"></i> Start Recording
+                        </button>
+                        <button id="btn-stop-record" onclick="stopRecording()" disabled class="bg-danger/20 text-danger hover:bg-danger hover:text-white font-semibold py-3 px-6 rounded-xl flex items-center gap-2 transition disabled:opacity-50 disabled:pointer-events-none">
+                            <i data-lucide="square" class="w-4 h-4"></i> Stop Recording
+                        </button>
+                    </div>
+
+                    <span id="record-timer" class="text-xs font-mono text-gray-500">00:00</span>
+                </div>
+
+                <div class="text-center py-2 border-t border-white/5 text-xs text-gray-500 flex flex-col items-center gap-3">
+                    <span>OR upload an audio file directly</span>
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="input-audio-file" accept=".mp3,.wav,.mp4" class="glass-input p-2 rounded-xl text-xs">
+                        <button onclick="submitAudioFile()" class="bg-primary hover:bg-indigo-600 text-white font-semibold py-2 px-4 rounded-xl transition text-xs">
+                            Upload File
+                        </button>
+                    </div>
+                </div>
+
+                <div id="interview-processing-panel" class="hidden flex flex-col items-center justify-center p-6 bg-darkBg/90 rounded-2xl gap-3">
+                    <span class="animate-spin h-8 w-8 border-4 border-success border-t-transparent rounded-full"></span>
+                    <h4 class="text-sm font-bold text-white">Transcribing and Evaluating...</h4>
+                    <p class="text-gray-400 text-xs">AI is transcribing with OpenAI Whisper and running linguistic checks.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Proctoring preview + stats -->
+            <div class="md:w-1/3 mt-4 md:mt-0">
+                <div class="glass-card p-4 rounded-xl border border-white/5 bg-white/[0.02] flex flex-col items-center">
+                    <video id="proctor-video" autoplay muted playsinline class="w-[200px] h-[150px] rounded-xl border border-success/30 object-cover"></video>
+                    <canvas id="proctor-canvas" width="320" height="240" class="hidden"></canvas>
+
+                    <div class="flex items-center gap-2 mt-3">
+                        <span id="proctor-dot" class="w-2 h-2 bg-success rounded-full animate-pulse"></span>
+                        <span class="text-xs font-semibold text-success">Live Proctoring Active</span>
+                    </div>
+
+                    <div id="proctor-stats" class="text-xs text-gray-300 mt-3">Warnings: <span id="proctor-warnings">0</span> &nbsp; | &nbsp; Frames: <span id="proctor-frames">0</span> &nbsp; | &nbsp; Integrity: <span id="proctor-integrity" class="text-success">100%</span></div>
+
+                    <div id="proctor-warning-banner" class="hidden mt-3 p-2 rounded-xl bg-danger/20 text-danger text-xs font-semibold text-center">Multiple violations detected. Your interview integrity score will be affected.</div>
+                    <div id="proctor-permission-warning" class="hidden mt-3 p-2 rounded-xl bg-yellow-500/10 text-yellow-400 text-xs text-center">Webcam access denied. Interview will proceed without proctoring. This may affect your integrity score.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let openJobs = [];
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordInterval = null;
+    let secondsRecorded = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadJobs();
+        loadDashboardData();
+    });
+
+    async function loadJobs() {
+        try {
+            // FIX 1: Use public /api/auth/jobs endpoint
+            const data = await apiFetch('/api/auth/jobs');
+            if (data.success) {
+                openJobs = data.data.jobs;
+                const dropdown = document.getElementById('select-job');
+                dropdown.innerHTML = '<option value="">-- Choose an Open Role --</option>';
+                openJobs.forEach(job => {
+                    const opt = document.createElement('option');
+                    opt.value = job.id;
+                    opt.innerText = job.title;
+                    dropdown.appendChild(opt);
+                });
+            } else {
+                console.error("Jobs fetch failed:", data.message);
+            }
+        } catch (e) {
+            console.error("Failed to load jobs", e);
+        }
+    }
+
+    function onJobSelected() {
+        const jobId = document.getElementById('select-job').value;
+        const panel = document.getElementById('job-details-panel');
+        if (!jobId) {
+            panel.classList.add('hidden');
+            return;
+        }
+
+        const job = openJobs.find(j => j.id == jobId);
+        if (job) {
+            document.getElementById('job-detail-title').innerText = job.title;
+            document.getElementById('job-detail-desc').innerText = job.description;
+            document.getElementById('job-detail-resume-thresh').innerText = `${job.resume_threshold}%`;
+            document.getElementById('job-detail-apt-thresh').innerText = `${job.aptitude_threshold}%`;
+
+            const skillsDiv = document.getElementById('job-detail-skills');
+            skillsDiv.innerHTML = '';
+            job.required_skills.forEach(skill => {
+                const badge = document.createElement('span');
+                badge.className = 'bg-white/5 border border-white/10 text-gray-300 text-[10px] font-semibold py-0.5 px-2 rounded-md';
+                badge.innerText = skill;
+                skillsDiv.appendChild(badge);
+            });
+
+            panel.classList.remove('hidden');
+        }
+    }
+
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        const jobId = document.getElementById('select-job').value;
+        if (!jobId) {
+            showToast('Please select a job post first before uploading a resume.', 'error');
+            event.target.value = '';
+            return;
+        }
+        if (file) {
+            uploadResumeFile(file, jobId);
+        }
+    }
+
+    async function uploadResumeFile(file, jobId) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('job_id', jobId);
+
+        const statusPanel = document.getElementById('upload-status-panel');
+        const progressFill = document.getElementById('upload-progress-fill');
+        const percentageText = document.getElementById('upload-percentage');
+        const statusText = document.getElementById('upload-status-text');
+        const matchPreview = document.getElementById('upload-match-preview');
+
+        statusPanel.classList.remove('hidden');
+        matchPreview.classList.add('hidden');
+        statusText.innerText = 'Analyzing resume NLP patterns...';
+        progressFill.style.width = '20%';
+        percentageText.innerText = '20%';
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/resume/upload', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            progressFill.style.width = '70%';
+            percentageText.innerText = '70%';
+
+            const data = await response.json();
+
+            progressFill.style.width = '100%';
+            percentageText.innerText = '100%';
+
+            if (data.success) {
+                showToast('Resume uploaded and processed successfully!', 'success');
+                statusText.innerText = 'Analysis complete.';
+
+                document.getElementById('upload-match-score').innerText = `${data.data.resume_score.toFixed(1)}% Match`;
+                document.getElementById('upload-match-feedback').innerText = data.data.feedback;
+
+                const matchedDiv = document.getElementById('upload-matched-skills');
+                matchedDiv.innerHTML = '';
+                data.data.extracted_skills.forEach(skill => {
+                    const badge = document.createElement('span');
+                    badge.className = 'bg-success/20 text-success text-[9px] font-semibold py-0.5 px-2 rounded-full border border-success/10';
+                    badge.innerText = skill;
+                    matchedDiv.appendChild(badge);
+                });
+
+                matchPreview.classList.remove('hidden');
+                loadDashboardData();
+            } else {
+                showToast(data.message || 'Upload analysis failed.', 'error');
+                statusPanel.classList.add('hidden');
+            }
+        } catch (e) {
+            showToast('Failed to upload file due to network error.', 'error');
+            statusPanel.classList.add('hidden');
+        }
+    }
+
+    async function loadDashboardData() {
+        const listDiv = document.getElementById('applications-list');
+        try {
+            const data = await apiFetch('/api/resume/my-applications');
+            if (data.success) {
+                const apps = data.data;
+                if (apps.length === 0) {
+                    listDiv.innerHTML = `
+                        <div class="text-center py-20 text-gray-500 space-y-4">
+                            <i data-lucide="inbox" class="w-10 h-10 mx-auto opacity-50"></i>
+                            <p class="text-sm">You haven't applied to any roles yet. Select a position on the left to start.</p>
+                        </div>
+                    `;
+                    lucide.createIcons({ node: listDiv });
+                    return;
+                }
+
+                listDiv.innerHTML = '';
+                apps.forEach(app => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-6 rounded-2xl border border-white/5 space-y-6';
+
+                    let badgeColor = 'bg-primary/20 text-primary border-primary/10';
+                    if (app.status === 'selected') badgeColor = 'bg-success/20 text-success border-success/10';
+                    if (app.status === 'rejected') badgeColor = 'bg-danger/20 text-danger border-danger/10';
+                    if (app.status === 'pending') badgeColor = 'bg-warning/20 text-warning border-warning/10';
+
+                    const stages = ['applied', 'resume_reviewed', 'aptitude_done', 'interview_scheduled', 'evaluated'];
+                    const activeIndex = stages.indexOf(app.status);
+
+                    let actionHtml = '';
+                    if (app.status === 'resume_reviewed') {
+                        actionHtml = `
+                            <div class="glass-card p-4 rounded-xl border border-primary/20 bg-primary/5 flex flex-col sm:flex-row justify-between items-center gap-3">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white">Stage 2: Proctor-Enforced Aptitude Test</h4>
+                                    <p class="text-[10px] text-gray-400 mt-0.5">Please take this test in a quiet place. Proctoring uses your webcam for face verification.</p>
+                                </div>
+                                <a href="/candidate/test/${app.job_id}" class="bg-primary hover:bg-indigo-600 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow transition hover-lift shrink-0">
+                                    Start Aptitude Test
+                                </a>
+                            </div>
+                        `;
+                    } else if (app.status === 'interview_scheduled') {
+                        const schedTime = new Date(app.interview_scheduled_at).toLocaleString();
+                        actionHtml = `
+                            <div class="glass-card p-4 rounded-xl border border-success/20 bg-success/5 flex flex-col sm:flex-row justify-between items-center gap-3">
+                                <div>
+                                    <h4 class="text-xs font-bold text-white">Stage 3: AI Speech Interview Scheduled</h4>
+                                    <p class="text-[10px] text-gray-400 mt-0.5">Time: <b>${schedTime}</b>. Click join below to record your response.</p>
+                                </div>
+                                <button onclick="openInterviewModal(${app.id})" class="bg-success hover:bg-emerald-600 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow transition hover-lift shrink-0">
+                                    Join Interview Room
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    let scoreHtml = '';
+                    if (['evaluated', 'selected', 'rejected', 'pending'].includes(app.status)) {
+                        scoreHtml = `
+                            <div class="border-t border-white/5 pt-4">
+                                <span class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider block mb-3">Pipeline Performance Grids</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                    ${renderScoreCircle("Resume NLP", app.resume_score, "#6366F1")}
+                                    ${renderScoreCircle("Aptitude", app.aptitude_score, "#0EA5E9")}
+                                    ${renderScoreCircle("Technical", app.technical_score, "#10B981")}
+                                    ${renderScoreCircle("Behavioral", app.behavioral_score, "#F59E0B")}
+                                    ${renderScoreCircle("Adaptability", app.adaptability_score, "#EC4899")}
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <a href="/api/reports/download?application_id=${app.id}&type=report"
+                                   class="bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/5 py-2 px-4 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Performance Sheet
+                                </a>
+                                ${app.status === 'selected' ? `
+                                    <a href="/api/reports/download?application_id=${app.id}&type=offer"
+                                       class="bg-gradient-to-r from-primary to-secondary text-white py-2 px-4 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-primary/20 hover-lift">
+                                        <i data-lucide="award" class="w-3.5 h-3.5"></i> Download Job Offer PDF
+                                    </a>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="text-base font-bold text-white">${app.job_title}</h4>
+                                <span class="text-[10px] text-gray-500 block mt-0.5">Applied: ${new Date(app.applied_at).toLocaleDateString()}</span>
+                            </div>
+                            <span class="py-1 px-3.5 rounded-full border text-xs font-semibold uppercase tracking-wider ${badgeColor}">
+                                ${app.status}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center w-full pt-2">
+                            ${renderTimelineStep("Applied", activeIndex >= 0)}
+                            ${renderTimelineDivider(activeIndex >= 1)}
+                            ${renderTimelineStep("Resume", activeIndex >= 1)}
+                            ${renderTimelineDivider(activeIndex >= 2)}
+                            ${renderTimelineStep("Test", activeIndex >= 2)}
+                            ${renderTimelineDivider(activeIndex >= 3)}
+                            ${renderTimelineStep("Interview", activeIndex >= 3)}
+                            ${renderTimelineDivider(activeIndex >= 4)}
+                            ${renderTimelineStep("Evaluated", activeIndex >= 4)}
+                        </div>
+
+                        ${actionHtml}
+                        ${scoreHtml}
+                    `;
+
+                    listDiv.appendChild(card);
+                });
+
+                lucide.createIcons({ node: listDiv });
+            }
+        } catch (e) {
+            listDiv.innerHTML = `<div class="text-center py-20 text-danger">Failed to fetch application history. Network error.</div>`;
+            console.error("Dashboard load error:", e);
+        }
+    }
+
+    function renderTimelineStep(label, isActive) {
+        const circleClass = isActive ? 'bg-primary border-primary text-white' : 'bg-white/5 border-white/10 text-gray-600';
+        const labelClass = isActive ? 'text-gray-300 font-medium' : 'text-gray-600';
+        return `
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+                <div class="w-6 h-6 rounded-full border flex items-center justify-center text-[10px] ${circleClass}">
+                    <i data-lucide="${isActive ? 'check' : 'circle'}" class="w-3.5 h-3.5"></i>
+                </div>
+                <span class="text-[9px] ${labelClass}">${label}</span>
+            </div>
+        `;
+    }
+
+    function renderTimelineDivider(isActive) {
+        const bgClass = isActive ? 'bg-primary' : 'bg-white/5';
+        return `<div class="flex-grow h-0.5 ${bgClass} -mt-4 min-w-[20px]"></div>`;
+    }
+
+    function renderScoreCircle(label, score, color) {
+        return `
+            <div class="glass-card p-3 rounded-xl border border-white/5 text-center flex flex-col items-center justify-center gap-2">
+                <div class="relative w-14 h-14">
+                    <svg class="w-14 h-14 transform -rotate-90">
+                        <circle cx="28" cy="28" r="24" stroke="rgba(255, 255, 255, 0.05)" stroke-width="3.5" fill="transparent"/>
+                        <circle cx="28" cy="28" r="24" stroke="${color}" stroke-width="3.5" fill="transparent"
+                                stroke-dasharray="150.8" stroke-dashoffset="${150.8 - (150.8 * score) / 100}"/>
+                    </svg>
+                    <span class="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">${Math.round(score)}%</span>
+                </div>
+                <span class="text-[9px] font-semibold text-gray-400 block">${label}</span>
+            </div>
+        `;
+    }
+
+    function openInterviewModal(appId) {
+        document.getElementById('modal-app-id').value = appId;
+        document.getElementById('interview-modal').classList.remove('hidden');
+        secondsRecorded = 0;
+        document.getElementById('record-timer').innerText = "00:00";
+        // Start webcam proctoring preview when modal opens
+        startProctoring();
+    }
+
+    function closeInterviewModal() {
+        document.getElementById('interview-modal').classList.add('hidden');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+        }
+        clearInterval(recordInterval);
+        // Stop webcam and any proctoring analysis when closing
+        stopProctoring();
+    }
+
+    async function startRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Voice recording is not supported in this browser. Please upload an audio file instead.', 'warning');
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = (event) => { audioChunks.push(event.data); };
+            mediaRecorder.onstop = async () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                uploadInterviewAudio(audioBlob);
+            };
+
+            mediaRecorder.start();
+            document.getElementById('btn-start-record').disabled = true;
+            document.getElementById('btn-stop-record').disabled = false;
+            document.getElementById('recorder-visual').classList.remove('hidden');
+
+            secondsRecorded = 0;
+            recordInterval = setInterval(() => {
+                secondsRecorded++;
+                const mins = String(Math.floor(secondsRecorded / 60)).padStart(2, '0');
+                const secs = String(secondsRecorded % 60).padStart(2, '0');
+                document.getElementById('record-timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+
+            // Start proctoring analysis every 2 seconds while recording (if webcam active)
+            if (window.proctorStream && !window._proctorInterval) {
+                window._proctorInterval = setInterval(() => {
+                    captureAndAnalyzeFrame();
+                }, 2000);
+            }
+
+            showToast('Microphone recording started. Answer the prompts.', 'info');
+        } catch (e) {
+            showToast('Microphone permission denied or device error.', 'error');
+        }
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        }
+        document.getElementById('btn-start-record').disabled = false;
+        document.getElementById('btn-stop-record').disabled = true;
+        document.getElementById('recorder-visual').classList.add('hidden');
+        clearInterval(recordInterval);
+        // Stop proctoring analysis loop when recording stops
+        if (window._proctorInterval) {
+            clearInterval(window._proctorInterval);
+            window._proctorInterval = null;
+        }
+    }
+
+    async function uploadInterviewAudio(audioBlob) {
+        const appId = document.getElementById('modal-app-id').value;
+        const formData = new FormData();
+        formData.append('file', audioBlob, 'interview_audio.wav');
+        formData.append('application_id', appId);
+
+        const loader = document.getElementById('interview-processing-panel');
+        loader.classList.remove('hidden');
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/interview/upload-recording', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Submit proctoring summary (if any frames captured)
+                try {
+                    await submitProctoringSummary(appId);
+                } catch (e) {
+                    console.warn('Proctoring submission failed:', e);
+                }
+
+                // FIX 2: Correct URL and consistent apiFetch casing
+                await apiFetch(`/api/scoring/calculate?application_id=${appId}`);
+                showToast('Interview recording processed and scores generated!', 'success');
+                closeInterviewModal();
+                loadDashboardData();
+            } else {
+                showToast(data.message || 'Speech evaluation failed.', 'error');
+            }
+        } catch (e) {
+            showToast('Network error uploading interview audio.', 'error');
+        } finally {
+            loader.classList.add('hidden');
+        }
+    }
+
+    async function submitAudioFile() {
+        const fileInput = document.getElementById('input-audio-file');
+        const file = fileInput.files[0];
+        if (!file) {
+            showToast('Please choose an audio file (.mp3, .wav) first.', 'error');
+            return;
+        }
+        uploadInterviewAudio(file);
+    }
+
+    // --- Proctoring: webcam preview, periodic frame capture, local logging ---
+    window.proctorStream = null;
+    window._proctorInterval = null;
+    let proctorFrameLog = [];
+    let proctorWarnings = 0;
+    let proctorTotalFrames = 0;
+    let proctorFramesWithFace = 0;
+
+    async function startProctoring() {
+        const appId = document.getElementById('modal-app-id').value;
+        const video = document.getElementById('proctor-video');
+        const permissionWarning = document.getElementById('proctor-permission-warning');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false });
+            window.proctorStream = stream;
+            video.srcObject = stream;
+            try { await video.play(); } catch (e) {}
+            permissionWarning.classList.add('hidden');
+        } catch (e) {
+            window.proctorStream = null;
+            permissionWarning.classList.remove('hidden');
+            showToast('Webcam access denied. Interview will proceed without proctoring. This may affect your integrity score.', 'warning');
+        }
+    }
+
+    function stopProctoring() {
+        const video = document.getElementById('proctor-video');
+        if (window._proctorInterval) {
+            clearInterval(window._proctorInterval);
+            window._proctorInterval = null;
+        }
+        if (window.proctorStream) {
+            window.proctorStream.getTracks().forEach(t => t.stop());
+            window.proctorStream = null;
+        }
+        if (video) {
+            try { video.pause(); } catch (e) {}
+            video.srcObject = null;
+        }
+    }
+
+    async function captureAndAnalyzeFrame() {
+        const appId = document.getElementById('modal-app-id').value;
+        const video = document.getElementById('proctor-video');
+        const canvas = document.getElementById('proctor-canvas');
+        if (!video || !canvas) return;
+        if (video.readyState < 2) return; // not enough data
+
+        try {
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+            const res = await apiFetch('/api/aptitude/interview-frame', { method: 'POST', body: { application_id: appId, frame: dataUrl } });
+
+            const now = new Date().toISOString();
+            proctorTotalFrames++;
+            document.getElementById('proctor-frames').innerText = proctorTotalFrames;
+
+            let faceDetected = false;
+            let faceCentered = false;
+            if (res && res.success) {
+                faceDetected = !!res.data.face_detected;
+                faceCentered = !!res.data.face_centered;
+            }
+
+            if (faceDetected) proctorFramesWithFace++;
+
+            proctorFrameLog.push({ timestamp: now, face_detected: faceDetected, face_centered: faceCentered, details: res && res.message ? res.message : '' });
+            updateProctorStats();
+
+            if (!faceDetected) {
+                flashProctorBorderRed();
+                playWarningBeep();
+                proctorWarnings++;
+                document.getElementById('proctor-warnings').innerText = proctorWarnings;
+                showToast('⚠️ Face not detected! Please look at the camera.', 'warning');
+            } else if (!faceCentered) {
+                proctorWarnings++;
+                document.getElementById('proctor-warnings').innerText = proctorWarnings;
+                showToast('⚠️ Please keep your eyes on the screen.', 'warning');
+            }
+
+            if (proctorWarnings > 3) {
+                document.getElementById('proctor-warning-banner').classList.remove('hidden');
+            }
+
+        } catch (e) {
+            console.error('Proctor capture error', e);
+        }
+    }
+
+    function flashProctorBorderRed() {
+        const vid = document.getElementById('proctor-video');
+        if (!vid) return;
+        vid.classList.add('border-danger');
+        setTimeout(() => vid.classList.remove('border-danger'), 700);
+    }
+
+    function updateProctorStats() {
+        const total = proctorTotalFrames;
+        const withFace = proctorFramesWithFace;
+        const integrity = total > 0 ? Math.round((withFace / total) * 100) : 100;
+        const integrityEl = document.getElementById('proctor-integrity');
+        document.getElementById('proctor-frames').innerText = total;
+        document.getElementById('proctor-integrity').innerText = `${integrity}%`;
+        if (integrity < 70) {
+            integrityEl.classList.remove('text-success');
+            integrityEl.classList.add('text-danger');
+        } else {
+            integrityEl.classList.remove('text-danger');
+            integrityEl.classList.add('text-success');
+        }
+    }
+
+    function playWarningBeep() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.frequency.value = 880;
+        oscillator.type = 'sine';
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + 0.3);
+    }
+
+    async function submitProctoringSummary(appId) {
+        try {
+            const total = proctorTotalFrames;
+            const withFace = proctorFramesWithFace;
+            const warnings = proctorWarnings;
+            const integrity = total > 0 ? Math.round((withFace / total) * 100) : 100;
+            const payload = {
+                application_id: appId,
+                frame_log: proctorFrameLog,
+                total_frames: total,
+                frames_with_face: withFace,
+                warnings: warnings,
+                integrity_score: integrity
+            };
+            const res = await apiFetch('/api/interview/submit-proctoring', { method: 'POST', body: payload });
+            return res;
+        } catch (e) {
+            console.error('Failed to submit proctoring summary', e);
+            throw e;
+        }
+    }
+</script>
+{% endblock %}

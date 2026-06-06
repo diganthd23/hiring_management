@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TalentAI{% endblock %}
+
+{% block content %}
+<div class="flex-grow flex flex-col md:flex-row">
+    <!-- Left Panel: Brand / Feature highlights -->
+    <div
+        class="w-full md:w-1/2 bg-gradient-to-br from-indigo-950/80 via-darkBg to-darkBg flex flex-col justify-center p-8 md:p-16 border-r border-white/5 relative overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-primary/10 rounded-full blur-[100px] pointer-events-none">
+        </div>
+
+        <div class="max-w-md mx-auto space-y-8 relative z-10">
+            <div class="space-y-4">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+                    Enter the Intelligent Hiring Ecosystem.
+                </h2>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Log in to track applications, complete proctored aptitude tests, or manage candidates via the
+                    interactive HR pipeline.
+                </p>
+            </div>
+
+            <div class="space-y-4 pt-4">
+                <div class="flex items-start gap-4">
+                    <div class="bg-primary/10 p-2 rounded-lg text-primary border border-primary/20 shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-200">Secure & Fair Evaluations</h4>
+                        <p class="text-gray-400 text-xs mt-1">OpenCV-based proctoring ensures integrity for all exam
+                            tasks.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="bg-secondary/10 p-2 rounded-lg text-secondary border border-secondary/20 shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-200">Conversational AI Insights</h4>
+                        <p class="text-gray-400 text-xs mt-1">Whisper and spaCy parse communication pacing, clarity, and
+                            adaptability.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="bg-success/10 p-2 rounded-lg text-success border border-success/20 shrink-0">
+                        <i data-lucide="file-bar-chart-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-200">Interactive PDF Portfolios</h4>
+                        <p class="text-gray-400 text-xs mt-1">Download official skill breakdown grids and company offer
+                            letter packets.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Glassmorphic form -->
+    <div class="w-full md:w-1/2 flex items-center justify-center p-8 md:p-16 relative">
+        <div
+            class="absolute -bottom-40 -right-40 w-96 h-96 bg-secondary/10 rounded-full blur-[100px] pointer-events-none">
+        </div>
+
+        <div class="w-full max-w-md glass-card p-8 md:p-10 rounded-3xl relative z-10 shadow-2xl">
+            <div class="text-center space-y-2 mb-8">
+                <h3 class="text-2xl font-bold text-white">Welcome Back</h3>
+                <p class="text-gray-400 text-xs">Select your role and enter your credentials</p>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="flex rounded-xl overflow-hidden border border-white/10 mb-6">
+                <button type="button" onclick="selectRole('candidate')" id="tab-candidate"
+                    class="role-tab flex-1 py-2.5 text-xs font-semibold transition-all duration-200 bg-primary text-white">
+                    <i data-lucide="user" class="w-3.5 h-3.5 inline mr-1"></i> Candidate
+                </button>
+                <button type="button" onclick="selectRole('hr')" id="tab-hr"
+                    class="role-tab flex-1 py-2.5 text-xs font-semibold transition-all duration-200 bg-transparent text-gray-400 hover:text-white border-l border-white/10">
+                    <i data-lucide="users" class="w-3.5 h-3.5 inline mr-1"></i> HR Manager
+                </button>
+                <button type="button" onclick="selectRole('admin')" id="tab-admin"
+                    class="role-tab flex-1 py-2.5 text-xs font-semibold transition-all duration-200 bg-transparent text-gray-400 hover:text-white border-l border-white/10">
+                    <i data-lucide="shield" class="w-3.5 h-3.5 inline mr-1"></i> Admin
+                </button>
+            </div>
+
+            <!-- Selected role badge -->
+            <div class="text-center mb-4">
+                <span id="role-badge"
+                    class="inline-block text-xs px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/30 font-semibold">
+                    Logging in as Candidate
+                </span>
+            </div>
+
+            <form id="form-login" class="space-y-6" onsubmit="submitLogin(event)">
+                <input type="hidden" id="selected-role" value="candidate">
+
+                <!-- Email Field -->
+                <div class="space-y-2">
+                    <label for="input-email" class="text-xs font-semibold text-gray-400 block">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </span>
+                        <input type="email" id="input-email" name="email" required
+                            class="w-full glass-input py-3 pl-11 pr-4 rounded-xl text-sm" placeholder="you@example.com">
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="input-password" class="text-xs font-semibold text-gray-400 block">Password</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="input-password" name="password" required
+                            class="w-full glass-input py-3 pl-11 pr-4 rounded-xl text-sm" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-login-submit"
+                    class="w-full bg-primary hover:bg-indigo-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-primary/20 hover-lift transition flex items-center justify-center gap-2">
+                    <span id="btn-text">Sign In</span>
+                    <span id="btn-loader"
+                        class="hidden animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+                </button>
+            </form>
+
+            <!-- Admin note -->
+            <div id="admin-note"
+                class="hidden mt-4 p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-xs text-yellow-400 text-center">
+                <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1"></i>
+                Admin accounts are created by the system. Contact your administrator for access.
+            </div>
+
+            <div id="register-link" class="text-center mt-6 text-xs text-gray-400">
+                Don't have an account?
+                <a href="/register" class="text-primary hover:underline font-semibold ml-1">Create Account</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const roleBadgeLabels = {
+        candidate: 'Logging in as Candidate',
+        hr: 'Logging in as HR Manager',
+        admin: 'Logging in as Admin'
+    };
+
+    function selectRole(role) {
+        document.getElementById('selected-role').value = role;
+        document.getElementById('role-badge').textContent = roleBadgeLabels[role];
+
+        // Update tab styles
+        ['candidate', 'hr', 'admin'].forEach(r => {
+            const tab = document.getElementById('tab-' + r);
+            if (r === role) {
+                tab.classList.add('bg-primary', 'text-white');
+                tab.classList.remove('bg-transparent', 'text-gray-400');
+            } else {
+                tab.classList.remove('bg-primary', 'text-white');
+                tab.classList.add('bg-transparent', 'text-gray-400');
+            }
+        });
+
+        // Show/hide admin note and register link
+        document.getElementById('admin-note').classList.toggle('hidden', role !== 'admin');
+        document.getElementById('register-link').classList.toggle('hidden', role === 'admin');
+
+        // Re-init lucide icons for newly shown icons
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // Redirect if already logged in
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        if (token && userStr) {
+            const user = JSON.parse(userStr);
+            redirectByRole(user.role);
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+
+    function redirectByRole(role) {
+        if (role === 'candidate') {
+            window.location.href = '/candidate/dashboard';
+        } else if (role === 'hr') {
+            window.location.href = '/hr/dashboard';
+        } else if (role === 'admin') {
+            window.location.href = '/admin/dashboard';
+        }
+    }
+
+    async function submitLogin(event) {
+        event.preventDefault();
+
+        const email = document.getElementById('input-email').value;
+        const password = document.getElementById('input-password').value;
+        const role = document.getElementById('selected-role').value;
+
+        const btnText = document.getElementById('btn-text');
+        const btnLoader = document.getElementById('btn-loader');
+        const submitBtn = document.getElementById('btn-login-submit');
+
+        btnText.innerText = 'Signing In...';
+        btnLoader.classList.remove('hidden');
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, role })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                localStorage.setItem('token', data.data.token);
+                localStorage.setItem('user', JSON.stringify(data.data.user));
+
+                showToast('Login successful! Redirecting...', 'success');
+
+                setTimeout(() => {
+                    redirectByRole(data.data.user.role);
+                }, 1000);
+            } else {
+                showToast(data.message || 'Invalid email or password.', 'error');
+                resetBtn();
+            }
+        } catch (error) {
+            showToast('Network error, please try again.', 'error');
+            resetBtn();
+        }
+
+        function resetBtn() {
+            btnText.innerText = 'Sign In';
+            btnLoader.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

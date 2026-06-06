@@ -1,0 +1,616 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Panel - TalentAI{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-10 w-full space-y-10">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/5 pb-6">
+        <div>
+            <h1 class="text-3xl font-extrabold text-white">Admin Control Panel</h1>
+            <p class="text-gray-400 text-sm">Post new job descriptions, configure skill weights, manage aptitude questions, and save company profiles.</p>
+        </div>
+        
+        <!-- Tab Select buttons -->
+        <div class="flex bg-white/5 p-1 rounded-xl border border-white/5">
+            <button onclick="switchTab('jobs')" id="tab-btn-jobs" class="px-4 py-2 text-xs font-bold rounded-lg transition bg-primary text-white">
+                Job Listings
+            </button>
+            <button onclick="switchTab('questions')" id="tab-btn-questions" class="px-4 py-2 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
+                Question Bank
+            </button>
+            <button onclick="switchTab('settings')" id="tab-btn-settings" class="px-4 py-2 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
+                Company Settings
+            </button>
+        </div>
+    </div>
+    
+    <!-- SECTION 1: JOB MANAGEMENT TAB -->
+    <div id="tab-content-jobs" class="space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="briefcase" class="text-primary w-5 h-5"></i>
+                Job Openings
+            </h3>
+            <button onclick="openJobModal()" class="bg-primary hover:bg-indigo-600 text-white text-xs font-semibold py-2 px-4 rounded-lg hover-lift transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Create Job Posting
+            </button>
+        </div>
+        
+        <!-- Jobs Grid -->
+        <div id="admin-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Loaded dynamically -->
+        </div>
+        
+        <!-- Pagination controls -->
+        <div class="flex justify-between items-center pt-4">
+            <span class="text-xs text-gray-500" id="jobs-page-info">Showing page 1 of 1</span>
+            <div class="flex gap-2">
+                <button id="btn-jobs-prev" onclick="changeJobsPage(-1)" class="glass-card py-1.5 px-3 rounded-lg text-xs font-medium border border-white/5 text-gray-300 disabled:opacity-50">Prev</button>
+                <button id="btn-jobs-next" onclick="changeJobsPage(1)" class="glass-card py-1.5 px-3 rounded-lg text-xs font-medium border border-white/5 text-gray-300 disabled:opacity-50">Next</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SECTION 2: QUESTION BANK TAB -->
+    <div id="tab-content-questions" class="space-y-6 hidden">
+        <div class="flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="database" class="text-secondary w-5 h-5"></i>
+                Aptitude Questions Table
+            </h3>
+            <button onclick="openQuestionModal()" class="bg-secondary hover:bg-sky-600 text-white text-xs font-semibold py-2 px-4 rounded-lg hover-lift transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Create Question
+            </button>
+        </div>
+        
+        <!-- Questions table -->
+        <div class="glass-card rounded-2xl overflow-hidden border border-white/5">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="bg-white/5 text-gray-400 font-semibold uppercase border-b border-white/5">
+                        <th class="p-4 w-28">Category</th>
+                        <th class="p-4">Question Text</th>
+                        <th class="p-4 w-40">Correct Option</th>
+                        <th class="p-4 w-24">Difficulty</th>
+                        <th class="p-4 w-28 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-questions-body" class="text-gray-200 divide-y divide-white/5">
+                    <!-- Loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination controls -->
+        <div class="flex justify-between items-center pt-4">
+            <span class="text-xs text-gray-500" id="q-page-info">Showing page 1 of 1</span>
+            <div class="flex gap-2">
+                <button id="btn-q-prev" onclick="changeQPage(-1)" class="glass-card py-1.5 px-3 rounded-lg text-xs font-medium border border-white/5 text-gray-300 disabled:opacity-50">Prev</button>
+                <button id="btn-q-next" onclick="changeQPage(1)" class="glass-card py-1.5 px-3 rounded-lg text-xs font-medium border border-white/5 text-gray-300 disabled:opacity-50">Next</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SECTION 3: COMPANY SETTINGS TAB -->
+    <div id="tab-content-settings" class="glass-card p-6 md:p-8 rounded-3xl max-w-xl mx-auto space-y-6 hidden">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2 border-b border-white/5 pb-3">
+            <i data-lucide="settings-2" class="text-pink-400 w-5 h-5"></i>
+            Company Customizations
+        </h3>
+        
+        <form onsubmit="saveCompanySettings(event)" class="space-y-4">
+            <div class="space-y-1.5">
+                <label for="company-name" class="text-xs font-semibold text-gray-400 block">Company Brand Name</label>
+                <input type="text" id="company-name" required class="w-full glass-input py-2.5 px-4 rounded-xl text-sm">
+            </div>
+            <div class="space-y-1.5">
+                <label for="company-logo" class="text-xs font-semibold text-gray-400 block">Logo URL</label>
+                <input type="url" id="company-logo" class="w-full glass-input py-2.5 px-4 rounded-xl text-sm">
+            </div>
+            <div class="space-y-1.5">
+                <label for="company-desc" class="text-xs font-semibold text-gray-400 block">Corporate Profile Description</label>
+                <textarea id="company-desc" rows="4" class="w-full glass-input py-2.5 px-4 rounded-xl text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-primary hover:bg-indigo-600 text-white font-semibold py-3 rounded-xl transition">
+                Save Company Settings
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- JOB EDIT/CREATE MODAL -->
+<div id="job-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-darkBg/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-6 md:p-8 border border-white/10 space-y-6 relative shadow-2xl overflow-y-auto max-h-[90vh]">
+        <button onclick="closeJobModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2 hover:bg-white/5 rounded-xl transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <h3 id="job-modal-title" class="text-lg font-bold text-white">Create Job Listing</h3>
+        <input type="hidden" id="job-modal-id">
+        
+        <form onsubmit="saveJob(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5 col-span-2">
+                    <label for="job-title" class="font-semibold text-gray-400">Position Title</label>
+                    <input type="text" id="job-title" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="job-category" class="font-semibold text-gray-400">Pipeline Category</label>
+                    <select id="job-category" required class="w-full glass-input py-2 px-3 rounded-lg">
+                        <option value="technical">Technical</option>
+                        <option value="management">Management</option>
+                        <option value="non-technical">Non-Technical</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="job-time-limit" class="font-semibold text-gray-400">Aptitude Time Limit (Min)</label>
+                    <input type="number" id="job-time-limit" value="30" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="job-q-count" class="font-semibold text-gray-400">Question Selection Count</label>
+                    <input type="number" id="job-q-count" value="10" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="job-resume-thresh" class="font-semibold text-gray-400">Resume Match Threshold (%)</label>
+                    <input type="number" step="1" id="job-resume-thresh" value="50" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="job-apt-thresh" class="font-semibold text-gray-400">Aptitude Score Threshold (%)</label>
+                    <input type="number" step="1" id="job-apt-thresh" value="50" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+            </div>
+            
+            <div class="space-y-1.5">
+                <label for="job-skills" class="font-semibold text-gray-400">Required Skills (Comma separated list)</label>
+                <input type="text" id="job-skills" placeholder="Python, SQL, React, Docker" required class="w-full glass-input py-2 px-3 rounded-lg">
+            </div>
+            
+            <div class="space-y-1.5">
+                <label for="job-desc" class="font-semibold text-gray-400">Full Description</label>
+                <textarea id="job-desc" rows="4" required class="w-full glass-input py-2 px-3 rounded-lg"></textarea>
+            </div>
+            
+            <button type="submit" class="w-full bg-primary hover:bg-indigo-600 text-white font-semibold py-2.5 rounded-lg shadow transition text-sm">
+                Save Posting Info
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- QUESTION EDIT/CREATE MODAL -->
+<div id="q-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-darkBg/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-6 md:p-8 border border-white/10 space-y-6 relative shadow-2xl overflow-y-auto max-h-[90vh]">
+        <button onclick="closeQuestionModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2 hover:bg-white/5 rounded-xl transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <h3 id="q-modal-title" class="text-lg font-bold text-white">Create Question</h3>
+        <input type="hidden" id="q-modal-id">
+        
+        <form onsubmit="saveQuestion(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label for="q-category" class="font-semibold text-gray-400">Question Category</label>
+                    <select id="q-category" required class="w-full glass-input py-2 px-3 rounded-lg">
+                        <option value="technical">Technical</option>
+                        <option value="management">Management</option>
+                        <option value="non-technical">Non-Technical</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="q-difficulty" class="font-semibold text-gray-400">Difficulty</label>
+                    <select id="q-difficulty" required class="w-full glass-input py-2 px-3 rounded-lg">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="space-y-1.5">
+                <label for="q-text" class="font-semibold text-gray-400">Question Text</label>
+                <textarea id="q-text" rows="3" required class="w-full glass-input py-2 px-3 rounded-lg"></textarea>
+            </div>
+            
+            <!-- Dynamic options -->
+            <div class="space-y-2">
+                <label class="font-semibold text-gray-400 block">Answer Choices</label>
+                <div class="space-y-1.5">
+                    <input type="text" id="q-opt-A" placeholder="Option A" required class="w-full glass-input py-2 px-3 rounded-lg">
+                    <input type="text" id="q-opt-B" placeholder="Option B" required class="w-full glass-input py-2 px-3 rounded-lg">
+                    <input type="text" id="q-opt-C" placeholder="Option C" required class="w-full glass-input py-2 px-3 rounded-lg">
+                    <input type="text" id="q-opt-D" placeholder="Option D" required class="w-full glass-input py-2 px-3 rounded-lg">
+                </div>
+            </div>
+            
+            <div class="space-y-1.5">
+                <label for="q-correct" class="font-semibold text-gray-400">Correct Option (Must match one of the choices above exactly)</label>
+                <input type="text" id="q-correct" placeholder="Correct Option" required class="w-full glass-input py-2 px-3 rounded-lg">
+            </div>
+            
+            <button type="submit" class="w-full bg-secondary hover:bg-sky-600 text-white font-semibold py-2.5 rounded-lg shadow transition text-sm">
+                Save Question Details
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let activeTab = 'jobs';
+    let jobsPage = 1;
+    let questionsPage = 1;
+    let jobsTotalPages = 1;
+    let questionsTotalPages = 1;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadJobsList();
+        loadQuestionsList();
+        loadCompanyDetails();
+    });
+
+    function switchTab(tabId) {
+        activeTab = tabId;
+        
+        // Toggle btn classes
+        ['jobs', 'questions', 'settings'].forEach(t => {
+            const btn = document.getElementById(`tab-btn-${t}`);
+            const content = document.getElementById(`tab-content-${t}`);
+            
+            if (t === tabId) {
+                btn.className = 'px-4 py-2 text-xs font-bold rounded-lg transition bg-primary text-white';
+                content.classList.remove('hidden');
+            } else {
+                btn.className = 'px-4 py-2 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white';
+                content.classList.add('hidden');
+            }
+        });
+    }
+
+    // --- JOBS TAB LOGIC ---
+    async function loadJobsList() {
+        const grid = document.getElementById('admin-jobs-grid');
+        grid.innerHTML = '<div class="text-center col-span-2 py-12 text-gray-500">Loading Job postings...</div>';
+        
+        try {
+            const data = await apiFetch(`/api/admin/jobs?page=${jobsPage}`);
+            if (data.success) {
+                const jobs = data.data.jobs;
+                jobsTotalPages = data.data.pages;
+                
+                document.getElementById('jobs-page-info').innerText = `Showing page ${jobsPage} of ${jobsTotalPages}`;
+                document.getElementById('btn-jobs-prev').disabled = jobsPage === 1;
+                document.getElementById('btn-jobs-next').disabled = jobsPage >= jobsTotalPages;
+                
+                if (jobs.length === 0) {
+                    grid.innerHTML = '<div class="text-center col-span-2 py-12 text-gray-500">No active job listings.</div>';
+                    return;
+                }
+                
+                grid.innerHTML = '';
+                jobs.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-6 rounded-2xl border border-white/5 space-y-4 hover:border-primary/20 transition flex flex-col justify-between';
+                    
+                    const skillsHtml = job.required_skills.map(s => `
+                        <span class="bg-white/5 border border-white/10 text-gray-300 text-[10px] py-0.5 px-2 rounded-md font-medium">${s}</span>
+                    `).join('');
+                    
+                    card.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-base font-bold text-white">${job.title}</h4>
+                                <span class="text-[10px] font-bold py-0.5 px-2 bg-primary/20 text-primary rounded-md capitalize">${job.category}</span>
+                            </div>
+                            <p class="text-xs text-gray-400 line-clamp-3 leading-normal">${job.description}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-2">${skillsHtml}</div>
+                            
+                            <div class="flex gap-4 text-[10px] text-gray-500 pt-1">
+                                <span>Aptitude: <b>${job.time_limit}m</b> (${job.question_count} Qs)</span>
+                                <span>Resume cut: <b>${job.resume_threshold}%</b></span>
+                                <span>Aptitude cut: <b>${job.aptitude_threshold}%</b></span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2.5 pt-4 border-t border-white/5">
+                            <button onclick="editJob(${job.id})" class="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 font-semibold py-1.5 rounded-lg text-xs transition border border-white/5">
+                                Edit Posting
+                            </button>
+                            <button onclick="deleteJob(${job.id})" class="bg-danger/10 hover:bg-danger text-danger hover:text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition border border-danger/10">
+                                Delete
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+        } catch (e) {
+            grid.innerHTML = '<div class="text-center col-span-2 py-12 text-danger">Failed to fetch job postings.</div>';
+        }
+    }
+
+    function changeJobsPage(dir) {
+        jobsPage += dir;
+        loadJobsList();
+    }
+
+    function openJobModal(job = null) {
+        const title = document.getElementById('job-modal-title');
+        if (job) {
+            title.innerText = 'Edit Job Posting';
+            document.getElementById('job-modal-id').value = job.id;
+            document.getElementById('job-title').value = job.title;
+            document.getElementById('job-category').value = job.category;
+            document.getElementById('job-time-limit').value = job.time_limit;
+            document.getElementById('job-q-count').value = job.question_count;
+            document.getElementById('job-resume-thresh').value = job.resume_threshold;
+            document.getElementById('job-apt-thresh').value = job.aptitude_threshold;
+            document.getElementById('job-skills').value = job.required_skills.join(', ');
+            document.getElementById('job-desc').value = job.description;
+        } else {
+            title.innerText = 'Create Job Posting';
+            document.getElementById('job-modal-id').value = '';
+            document.getElementById('job-title').value = '';
+            document.getElementById('job-category').value = 'technical';
+            document.getElementById('job-time-limit').value = 30;
+            document.getElementById('job-q-count').value = 10;
+            document.getElementById('job-resume-thresh').value = 50;
+            document.getElementById('job-apt-thresh').value = 50;
+            document.getElementById('job-skills').value = '';
+            document.getElementById('job-desc').value = '';
+        }
+        document.getElementById('job-modal').classList.remove('hidden');
+    }
+
+    function closeJobModal() {
+        document.getElementById('job-modal').classList.add('hidden');
+    }
+
+    async function saveJob(event) {
+        event.preventDefault();
+        const id = document.getElementById('job-modal-id').value;
+        const title = document.getElementById('job-title').value;
+        const category = document.getElementById('job-category').value;
+        const time_limit = parseInt(document.getElementById('job-time-limit').value);
+        const question_count = parseInt(document.getElementById('job-q-count').value);
+        const resume_threshold = parseFloat(document.getElementById('job-resume-thresh').value);
+        const aptitude_threshold = parseFloat(document.getElementById('job-apt-thresh').value);
+        const skillsRaw = document.getElementById('job-skills').value;
+        const description = document.getElementById('job-desc').value;
+        
+        // Parse skills
+        const required_skills = skillsRaw.split(',').map(s => s.trim()).filter(s => s !== '');
+        
+        const payload = { title, category, time_limit, question_count, resume_threshold, aptitude_threshold, required_skills, description };
+        
+        let method = 'POST';
+        let url = '/api/admin/jobs';
+        if (id) {
+            method = 'PUT';
+            url = `/api/admin/jobs/${id}`;
+        }
+        
+        try {
+            const data = await apiFetch(url, {
+                method: method,
+                body: payload
+            });
+            if (data.success) {
+                showToast(id ? 'Job updated.' : 'Job created.', 'success');
+                closeJobModal();
+                loadJobsList();
+            } else {
+                showToast(data.message || 'Failed to save job.', 'error');
+            }
+        } catch (e) {
+            showToast('Network error saving job.', 'error');
+        }
+    }
+
+    async function editJob(id) {
+        try {
+            // Find in loaded list or re-fetch
+            const jobsData = await apiFetch(`/api/admin/jobs?per_page=100`);
+            const job = jobsData.data.jobs.find(j => j.id == id);
+            if (job) openJobModal(job);
+        } catch (e) {
+            showToast('Failed to load job details.', 'error');
+        }
+    }
+
+    async function deleteJob(id) {
+        if (!confirm('Are you sure you want to delete this job listing? All corresponding candidate applications will be wiped.')) return;
+        try {
+            const data = await apiFetch(`/api/admin/jobs/${id}`, { method: 'DELETE' });
+            if (data.success) {
+                showToast('Job deleted.', 'success');
+                loadJobsList();
+            }
+        } catch (e) {
+            showToast('Network error during deletion.', 'error');
+        }
+    }
+
+    // --- QUESTIONS TAB LOGIC ---
+    async function loadQuestionsList() {
+        const tbody = document.getElementById('admin-questions-body');
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-500">Loading Question bank...</td></tr>';
+        
+        try {
+            const data = await apiFetch(`/api/admin/questions?page=${questionsPage}`);
+            if (data.success) {
+                const qs = data.data.questions;
+                questionsTotalPages = data.data.pages;
+                
+                document.getElementById('q-page-info').innerText = `Showing page ${questionsPage} of ${questionsTotalPages}`;
+                document.getElementById('btn-q-prev').disabled = questionsPage === 1;
+                document.getElementById('btn-q-next').disabled = questionsPage >= questionsTotalPages;
+                
+                if (qs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-500">Question bank is empty.</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                qs.forEach(q => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-white/5 hover:bg-white/[0.01]';
+                    tr.innerHTML = `
+                        <td class="p-4 font-semibold text-primary capitalize">${q.job_category}</td>
+                        <td class="p-4 text-gray-300 font-medium max-w-sm truncate" title="${q.text}">${q.text}</td>
+                        <td class="p-4 text-success font-medium max-w-xs truncate" title="${q.correct_answer}">${q.correct_answer}</td>
+                        <td class="p-4 text-warning font-semibold capitalize">${q.difficulty}</td>
+                        <td class="p-4 text-right flex gap-2 justify-end">
+                            <button onclick="editQuestion(${q.id})" class="bg-white/5 hover:bg-white/10 text-gray-300 py-1 px-2.5 rounded-md font-semibold border border-white/5 transition">
+                                Edit
+                            </button>
+                            <button onclick="deleteQuestion(${q.id})" class="bg-danger/15 hover:bg-danger text-danger hover:text-white py-1 px-2.5 rounded-md font-semibold border border-danger/10 transition">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-danger">Failed to fetch questions.</td></tr>';
+        }
+    }
+
+    function changeQPage(dir) {
+        questionsPage += dir;
+        loadQuestionsList();
+    }
+
+    function openQuestionModal(q = null) {
+        const title = document.getElementById('q-modal-title');
+        if (q) {
+            title.innerText = 'Edit Question';
+            document.getElementById('q-modal-id').value = q.id;
+            document.getElementById('q-category').value = q.job_category;
+            document.getElementById('q-difficulty').value = q.difficulty;
+            document.getElementById('q-text').value = q.text;
+            document.getElementById('q-opt-A').value = q.options[0] || '';
+            document.getElementById('q-opt-B').value = q.options[1] || '';
+            document.getElementById('q-opt-C').value = q.options[2] || '';
+            document.getElementById('q-opt-D').value = q.options[3] || '';
+            document.getElementById('q-correct').value = q.correct_answer;
+        } else {
+            title.innerText = 'Create Question';
+            document.getElementById('q-modal-id').value = '';
+            document.getElementById('q-category').value = 'technical';
+            document.getElementById('q-difficulty').value = 'medium';
+            document.getElementById('q-text').value = '';
+            document.getElementById('q-opt-A').value = '';
+            document.getElementById('q-opt-B').value = '';
+            document.getElementById('q-opt-C').value = '';
+            document.getElementById('q-opt-D').value = '';
+            document.getElementById('q-correct').value = '';
+        }
+        document.getElementById('q-modal').classList.remove('hidden');
+    }
+
+    function closeQuestionModal() {
+        document.getElementById('q-modal').classList.add('hidden');
+    }
+
+    async function saveQuestion(event) {
+        event.preventDefault();
+        const id = document.getElementById('q-modal-id').value;
+        const job_category = document.getElementById('q-category').value;
+        const difficulty = document.getElementById('q-difficulty').value;
+        const text = document.getElementById('q-text').value;
+        const optA = document.getElementById('q-opt-A').value;
+        const optB = document.getElementById('q-opt-B').value;
+        const optC = document.getElementById('q-opt-C').value;
+        const optD = document.getElementById('q-opt-D').value;
+        const correct_answer = document.getElementById('q-correct').value;
+        
+        const options = [optA, optB, optC, optD];
+        const payload = { job_category, difficulty, text, options, correct_answer };
+        
+        let method = 'POST';
+        let url = '/api/admin/questions';
+        if (id) {
+            method = 'PUT';
+            url = `/api/admin/questions/${id}`;
+        }
+        
+        try {
+            const data = await apiFetch(url, {
+                method: method,
+                body: payload
+            });
+            if (data.success) {
+                showToast(id ? 'Question updated.' : 'Question created.', 'success');
+                closeQuestionModal();
+                loadQuestionsList();
+            } else {
+                showToast(data.message || 'Failed to save question.', 'error');
+            }
+        } catch (e) {
+            showToast('Network error saving question.', 'error');
+        }
+    }
+
+    async function editQuestion(id) {
+        try {
+            const qData = await apiFetch(`/api/admin/questions?per_page=100`);
+            const q = qData.data.questions.find(item => item.id == id);
+            if (q) openQuestionModal(q);
+        } catch (e) {
+            showToast('Failed to load question details.', 'error');
+        }
+    }
+
+    async function deleteQuestion(id) {
+        if (!confirm('Are you sure you want to delete this question?')) return;
+        try {
+            const data = await apiFetch(`/api/admin/questions/${id}`, { method: 'DELETE' });
+            if (data.success) {
+                showToast('Question deleted.', 'success');
+                loadQuestionsList();
+            }
+        } catch (e) {
+            showToast('Network error during deletion.', 'error');
+        }
+    }
+
+    // --- COMPANY SETTINGS LOGIC ---
+    async function loadCompanyDetails() {
+        try {
+            const data = await apifetch('/api/admin/company');
+            if (data.success) {
+                const comp = data.data;
+                document.getElementById('company-name').value = comp.name;
+                document.getElementById('company-logo').value = comp.logo_url || '';
+                document.getElementById('company-desc').value = comp.description || '';
+            }
+        } catch (e) {
+            console.error("Failed to load company details", e);
+        }
+    }
+
+    async function saveCompanySettings(event) {
+        event.preventDefault();
+        const name = document.getElementById('company-name').value;
+        const logo_url = document.getElementById('company-logo').value;
+        const description = document.getElementById('company-desc').value;
+        
+        try {
+            const data = await apifetch('/api/admin/company', {
+                method: 'POST',
+                body: { name, logo_url, description }
+            });
+            if (data.success) {
+                showToast('Company settings saved successfully.', 'success');
+                loadCompanyDetails();
+            } else {
+                showToast('Failed to save settings.', 'error');
+            }
+        } catch (e) {
+            showToast('Network error saving settings.', 'error');
+        }
+    }
+</script>
+{% endblock %}

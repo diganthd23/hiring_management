@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Intelligent Hiring Platform{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Local CSS Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Global CSS / Custom Micro-animations -->
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #F3F4F6;
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        
+        .glass-card {
+            background: rgba(17, 25, 40, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-input {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-input:focus {
+            outline: none;
+            border-color: #6366F1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+            background: rgba(31, 41, 55, 0.8);
+        }
+
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Global Navigation Header -->
+    <header class="glass-card sticky top-0 z-40 border-b border-white/5 py-4 px-6 md:px-12 flex justify-between items-center transition-all duration-300">
+        <a href="/" class="flex items-center gap-3 group">
+            <div class="bg-gradient-to-tr from-primary to-secondary p-2.5 rounded-xl shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+                <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                Talent<span class="text-primary">AI</span>
+            </span>
+        </a>
+        
+        <!-- Dynamic Header Menu based on Role -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+            <a href="/" class="text-gray-300 hover:text-white transition">Home</a>
+            <a id="nav-candidate-dashboard" href="/candidate/dashboard" class="hidden text-gray-300 hover:text-white transition">Candidate Dashboard</a>
+            <a id="nav-hr-dashboard" href="/hr/dashboard" class="hidden text-gray-300 hover:text-white transition">HR Dashboard</a>
+            <a id="nav-admin-dashboard" href="/admin/dashboard" class="hidden text-gray-300 hover:text-white transition">Admin Panel</a>
+        </nav>
+        
+        <!-- Auth Actions / Profile -->
+        <div class="flex items-center gap-4">
+            <div id="auth-unlogged" class="flex items-center gap-4">
+                <a href="/login" class="text-gray-300 hover:text-white text-sm font-medium transition" id="btn-login-nav">Login</a>
+                <a href="/register" class="bg-primary hover:bg-indigo-600 text-white text-sm font-semibold py-2 px-5 rounded-xl shadow-lg shadow-primary/20 transition-all hover-lift" id="btn-register-nav">Register</a>
+            </div>
+            
+            <div id="auth-logged" class="hidden flex items-center gap-4">
+                <span id="nav-username" class="text-sm font-medium text-gray-300">Profile</span>
+                <span id="nav-role" class="bg-white/10 text-xs py-1 px-2.5 rounded-full font-semibold border border-white/10 text-gray-400 capitalize">Role</span>
+                <button onclick="handleLogout()" class="text-gray-400 hover:text-danger p-2 rounded-lg hover:bg-white/5 transition" title="Logout" id="btn-logout">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex flex-col">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+    <!-- Global Footer -->
+    <footer class="border-t border-white/5 bg-darkBg/60 py-6 px-12 text-center text-xs text-gray-500">
+        &copy; 2026 TalentAI Inc. All Rights Reserved. Built with Flask, PostgreSQL & Tailwind CSS.
+    </footer>
+
+    <!-- Global Scripts -->
+    <script>
+        // Init Lucide Icons (if available)
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        
+        // Helper: Check login state and render navbar
+        function checkAuthState() {
+            const token = localStorage.getItem('token');
+            const userStr = localStorage.getItem('user');
+            
+            const navCandidate = document.getElementById('nav-candidate-dashboard');
+            const navHR = document.getElementById('nav-hr-dashboard');
+            const navAdmin = document.getElementById('nav-admin-dashboard');
+            const authUnlogged = document.getElementById('auth-unlogged');
+            const authLogged = document.getElementById('auth-logged');
+            
+            if (token && userStr) {
+                const user = JSON.parse(userStr);
+                
+                // Show role-based navigation
+                if (user.role === 'candidate') navCandidate.classList.remove('hidden');
+                if (user.role === 'hr') navHR.classList.remove('hidden');
+                if (user.role === 'admin') {
+                    navHR.classList.remove('hidden');
+                    navAdmin.classList.remove('hidden');
+                }
+                
+                // Toggle auth containers
+                authUnlogged.classList.add('hidden');
+                authLogged.classList.remove('hidden');
+                
+                document.getElementById('nav-username').innerText = user.name;
+                document.getElementById('nav-role').innerText = user.role;
+            } else {
+                navCandidate.classList.add('hidden');
+                navHR.classList.add('hidden');
+                navAdmin.classList.add('hidden');
+                authUnlogged.classList.remove('hidden');
+                authLogged.classList.add('hidden');
+            }
+        }
+        
+        // Global Logout
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            showToast('Logged out successfully.', 'success');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        }
+        
+        // Glassmorphic Toast Notification Utility
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Set styles based on type
+            let icon = 'info';
+            let borderClass = 'border-primary/20';
+            let textClass = 'text-primary';
+            
+            if (type === 'success') {
+                icon = 'check-circle-2';
+                borderClass = 'border-success/20';
+                textClass = 'text-success';
+            } else if (type === 'error') {
+                icon = 'alert-triangle';
+                borderClass = 'border-danger/20';
+                textClass = 'text-danger';
+            } else if (type === 'warning') {
+                icon = 'alert-circle';
+                borderClass = 'border-warning/20';
+                textClass = 'text-warning';
+            }
+            
+            toast.className = `glass-card border ${borderClass} px-5 py-4 rounded-2xl flex items-start gap-3 shadow-xl transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <div class="${textClass} shrink-0 mt-0.5"><i data-lucide="${icon}" class="w-5 h-5"></i></div>
+                <div class="text-sm font-medium text-gray-200 flex-grow pr-2">${message}</div>
+                <button class="text-gray-500 hover:text-gray-300 shrink-0" onclick="this.parentElement.remove()">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons({node: toast});
+            
+            // Trigger animate-in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+            
+            // Auto dismiss
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+        
+        // Custom Fetch API Wrapper (auto-injects JWT)
+        async function apiFetch(url, options = {}) {
+            const token = localStorage.getItem('token');
+            
+            options.headers = options.headers || {};
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            // Default content type to JSON if object payload is present
+            if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
+                options.body = JSON.stringify(options.body);
+                options.headers['Content-Type'] = 'application/json';
+            }
+            
+            const response = await fetch(url, options);
+            const data = await response.json();
+            
+            if (!response.ok && data.message === 'Signature verification failed.') {
+                handleLogout();
+            }
+            
+            return data;
+        }
+        
+        // Execute on page load
+        document.addEventListener('DOMContentLoaded', checkAuthState);
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

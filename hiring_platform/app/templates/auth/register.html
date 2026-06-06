@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Register - TalentAI{% endblock %}
+
+{% block content %}
+<div class="flex-grow flex flex-col md:flex-row">
+    <!-- Left Panel: Brand / Feature highlights -->
+    <div class="w-full md:w-1/2 bg-gradient-to-br from-indigo-950/80 via-darkBg to-darkBg flex flex-col justify-center p-8 md:p-16 border-r border-white/5 relative overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+        
+        <div class="max-w-md mx-auto space-y-8 relative z-10">
+            <div class="space-y-4">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+                    Onboard into the Recruitment Automation Portal.
+                </h2>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Create an account to begin matching your resume keywords, taking integrity-monitored exams, or recruiting talent using our AI analytics panel.
+                </p>
+            </div>
+            
+            <div class="space-y-4 pt-4">
+                <div class="flex items-start gap-4">
+                    <div class="bg-primary/10 p-2 rounded-lg text-primary border border-primary/20 shrink-0">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-200">Role-Specific Workspaces</h4>
+                        <p class="text-gray-400 text-xs mt-1">Select Candidate to apply, or HR Manager to schedule & evaluate.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start gap-4">
+                    <div class="bg-secondary/10 p-2 rounded-lg text-secondary border border-secondary/20 shrink-0">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-200">Instant Verification Setup</h4>
+                        <p class="text-gray-400 text-xs mt-1">Immediate access to the mock candidate journey right out of the box.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Panel: Glassmorphic registration form -->
+    <div class="w-full md:w-1/2 flex items-center justify-center p-8 md:p-16 relative">
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-secondary/10 rounded-full blur-[100px] pointer-events-none"></div>
+        
+        <div class="w-full max-w-md glass-card p-8 md:p-10 rounded-3xl relative z-10 shadow-2xl">
+            <div class="text-center space-y-2 mb-8">
+                <h3 class="text-2xl font-bold text-white">Create Account</h3>
+                <p class="text-gray-400 text-xs">Join our automated recruiting platform today</p>
+            </div>
+            
+            <form id="form-register" class="space-y-5" onsubmit="submitRegister(event)">
+                <!-- Name Field -->
+                <div class="space-y-1.5">
+                    <label for="input-name" class="text-xs font-semibold text-gray-400 block">Full Name</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="input-name" name="name" required
+                               class="w-full glass-input py-2.5 pl-11 pr-4 rounded-xl text-sm"
+                               placeholder="John Doe">
+                    </div>
+                </div>
+                
+                <!-- Email Field -->
+                <div class="space-y-1.5">
+                    <label for="input-email" class="text-xs font-semibold text-gray-400 block">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </span>
+                        <input type="email" id="input-email" name="email" required
+                               class="w-full glass-input py-2.5 pl-11 pr-4 rounded-xl text-sm"
+                               placeholder="john@example.com">
+                    </div>
+                </div>
+                
+                <!-- Password Field -->
+                <div class="space-y-1.5">
+                    <label for="input-password" class="text-xs font-semibold text-gray-400 block">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="input-password" name="password" required
+                               class="w-full glass-input py-2.5 pl-11 pr-4 rounded-xl text-sm"
+                               placeholder="••••••••">
+                    </div>
+                </div>
+                
+                <!-- Role Select -->
+                <div class="space-y-1.5">
+                    <label for="input-role" class="text-xs font-semibold text-gray-400 block">Account Role</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                        </span>
+                        <select id="input-role" name="role" required
+                                class="w-full glass-input py-2.5 pl-11 pr-4 rounded-xl text-sm appearance-none cursor-pointer">
+                            <option value="candidate" class="bg-darkBg">Candidate / Applicant</option>
+                            <option value="hr" class="bg-darkBg">HR Manager / Recruiter</option>
+                        </select>
+                        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 pointer-events-none">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" id="btn-register-submit"
+                        class="w-full bg-primary hover:bg-indigo-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-primary/20 hover-lift transition flex items-center justify-center gap-2 mt-4">
+                    <span id="btn-text">Register Account</span>
+                    <span id="btn-loader" class="hidden animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+                </button>
+            </form>
+            
+            <div class="text-center mt-6 text-xs text-gray-400">
+                Already have an account? 
+                <a href="/login" class="text-primary hover:underline font-semibold ml-1">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function submitRegister(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('input-name').value;
+        const email = document.getElementById('input-email').value;
+        const password = document.getElementById('input-password').value;
+        const role = document.getElementById('input-role').value;
+        
+        const btnText = document.getElementById('btn-text');
+        const btnLoader = document.getElementById('btn-loader');
+        const submitBtn = document.getElementById('btn-register-submit');
+        
+        // Show Loading State
+        btnText.innerText = 'Creating Account...';
+        btnLoader.classList.remove('hidden');
+        submitBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, email, password, role })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('Registration successful! Redirecting to login...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1500);
+            } else {
+                showToast(data.message || 'Registration failed. Try again.', 'error');
+                resetBtn();
+            }
+        } catch (error) {
+            showToast('Network error, please try again.', 'error');
+            resetBtn();
+        }
+        
+        function resetBtn() {
+            btnText.innerText = 'Register Account';
+            btnLoader.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

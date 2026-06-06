@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}TalentAI - AI-Based Intelligent Hiring & Candidate Evaluation{% endblock %}
+
+{% block content %}
+<div class="relative py-16 md:py-32 px-6 md:px-12 flex flex-col items-center text-center overflow-hidden">
+    <!-- Spotlight background glow -->
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/15 rounded-full blur-[150px] pointer-events-none -z-10"></div>
+    <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-secondary/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+    
+    <!-- Hero Header -->
+    <div class="max-w-5xl space-y-8 animate-fade-in">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/30 text-xs font-semibold text-secondary shadow-lg shadow-primary/5">
+            <span class="flex h-2.5 w-2.5 rounded-full bg-secondary animate-pulse"></span>
+            Version 2.0 Released - Fully Automated Evaluation Pipeline
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-white">
+            Hire Smarter with <br class="hidden md:inline"/>
+            <span class="bg-gradient-to-r from-primary via-indigo-400 to-secondary bg-clip-text text-transparent">
+                Autonomous AI Screenings
+            </span>
+        </h1>
+        
+        <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto font-light leading-relaxed">
+            Evaluate skills, verify test integrity, and analyze conversational communication styles automatically. A comprehensive full-stack hiring pipeline with NLP matching, OpenCV proctoring, and speech evaluation.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-5 justify-center pt-6">
+            <a href="/register" class="bg-gradient-to-r from-primary to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold py-4 px-10 rounded-2xl shadow-2xl shadow-primary/40 hover-lift flex items-center justify-center gap-3 group transform transition-all duration-300" id="btn-hero-start">
+                <span>Get Started Free</span>
+                <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+            <a href="#pipeline" class="glass-card hover:bg-white/10 text-gray-200 hover:text-white font-semibold py-4 px-10 rounded-2xl transition-all duration-300 flex items-center justify-center gap-3 border-2 border-white/20 hover:border-white/40" id="btn-hero-learn">
+                <i data-lucide="play-circle" class="w-5 h-5"></i>
+                <span>Explore Funnel</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<section class="max-w-7xl mx-auto px-6 md:px-12 py-24">
+    <div class="text-center max-w-3xl mx-auto space-y-6 mb-20">
+        <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white">Automated Pipeline Features</h2>
+        <p class="text-gray-300 text-lg">Six powerful integrated modules working together to build a rigorous, bias-free applicant screening funnel.</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <!-- Feature 1: Resume NLP -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-primary/20 to-primary/5 p-6 rounded-2xl border-2 border-primary/40 group-hover:border-primary/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="file-text" class="w-16 h-16 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Resume Upload & NLP Parsing</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Uses pdfplumber and python-docx to parse documents. Matches candidate skills against a 500+ tech terms vocabulary via spaCy, computing TF-IDF similarity.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Feature 2: OpenCV Proctoring -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-secondary/20 to-secondary/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-secondary/30 to-secondary/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-secondary/20 to-secondary/5 p-6 rounded-2xl border-2 border-secondary/40 group-hover:border-secondary/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="webcam" class="w-16 h-16 text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Webcam Face Proctoring</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Enforces test integrity. OpenCV Haar Cascade runs face detection on live webcam frames. Tracks tab switches and calculates an overall integrity index.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Feature 3: Whisper speech transcription -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-success/20 to-success/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-success/30 to-success/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-success/20 to-success/5 p-6 rounded-2xl border-2 border-success/40 group-hover:border-success/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="mic" class="w-16 h-16 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Whisper Speech Evaluation</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Transcribes candidate responses using OpenAI Whisper. Scores technical depth via key phrase intersections, analyzing syntax structure and context.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Feature 4: Linguistic metrics -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-warning/20 to-warning/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-warning/30 to-warning/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-warning/20 to-warning/5 p-6 rounded-2xl border-2 border-warning/40 group-hover:border-warning/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="bar-chart-3" class="w-16 h-16 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Behavioral & Adaptability Speech</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Measures filler word rates, vocabulary richness, and sentence complexity. Screens for scenario problem statements, solution proposals, and trade-offs.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Feature 5: Weighted Scoring -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-pink-500/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-pink-500/30 to-pink-500/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-pink-500/20 to-pink-500/5 p-6 rounded-2xl border-2 border-pink-500/40 group-hover:border-pink-500/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="sliders" class="w-16 h-16 text-pink-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Configurable Scoring Engine</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Applies custom category weights to finalize scoring metrics. Sets status values (Selected, Review, Rejected) and logs fully audited HR overrides.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Feature 6: ReportLab PDFs -->
+        <div class="group relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-purple-500/0 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div class="relative glass-card p-10 rounded-3xl hover-lift overflow-hidden h-full">
+                <div class="flex justify-center mb-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-purple-500/10 rounded-2xl blur-lg group-hover:blur-xl transition-all duration-300"></div>
+                        <div class="relative bg-gradient-to-br from-purple-500/20 to-purple-500/5 p-6 rounded-2xl border-2 border-purple-500/40 group-hover:border-purple-500/60 transition-colors duration-300 group-hover:scale-110 duration-300">
+                            <i data-lucide="award" class="w-16 h-16 text-purple-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4 text-center">PDF Report & Offer Generator</h3>
+                <p class="text-gray-400 text-center leading-relaxed">
+                    Compiles data into ReportLab PDFs. Creates candidate evaluation sheets with progress bars, gap tables, and company letterhead offer sheets.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recruitment Funnel Section -->
+<section id="pipeline" class="max-w-7xl mx-auto px-6 md:px-12 py-24 border-t border-white/5">
+    <div class="text-center max-w-3xl mx-auto space-y-6 mb-20">
+        <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white">How the Recruitment Funnel Works</h2>
+        <p class="text-gray-300 text-lg">Follow the user journey from registration through automated testing to placement reviews.</p>
+    </div>
+    
+    <!-- Desktop view: Horizontal layout -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-12 md:gap-4 items-center">
+        <!-- Step 1 -->
+        <div class="flex flex-col items-center space-y-6 relative">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
+                <div class="relative bg-gradient-to-br from-primary/25 to-primary/10 w-28 h-28 rounded-3xl border-2 border-primary/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-2xl shadow-primary/20 mx-auto">
+                    <i data-lucide="file-text" class="w-14 h-14 text-primary"></i>
+                </div>
+            </div>
+            <div class="text-center space-y-2">
+                <h4 class="text-lg font-bold text-white">Resume Parse</h4>
+                <p class="text-gray-400 text-sm">Upload resume to match required tech skills.</p>
+            </div>
+            <!-- Arrow -->
+            <div class="hidden md:block absolute -right-7 top-14">
+                <i data-lucide="arrow-right" class="w-6 h-6 text-gray-500"></i>
+            </div>
+        </div>
+        
+        <!-- Step 2 -->
+        <div class="flex flex-col items-center space-y-6 relative">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-gradient-to-br from-secondary/30 to-secondary/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
+                <div class="relative bg-gradient-to-br from-secondary/25 to-secondary/10 w-28 h-28 rounded-3xl border-2 border-secondary/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-2xl shadow-secondary/20 mx-auto">
+                    <i data-lucide="webcam" class="w-14 h-14 text-secondary"></i>
+                </div>
+            </div>
+            <div class="text-center space-y-2">
+                <h4 class="text-lg font-bold text-white">Proctored Exam</h4>
+                <p class="text-gray-400 text-sm">Solve randomized questions with face tracking active.</p>
+            </div>
+            <!-- Arrow -->
+            <div class="hidden md:block absolute -right-7 top-14">
+                <i data-lucide="arrow-right" class="w-6 h-6 text-gray-500"></i>
+            </div>
+        </div>
+        
+        <!-- Step 3 -->
+        <div class="flex flex-col items-center space-y-6 relative">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-gradient-to-br from-success/30 to-success/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
+                <div class="relative bg-gradient-to-br from-success/25 to-success/10 w-28 h-28 rounded-3xl border-2 border-success/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-2xl shadow-success/20 mx-auto">
+                    <i data-lucide="mic" class="w-14 h-14 text-success"></i>
+                </div>
+            </div>
+            <div class="text-center space-y-2">
+                <h4 class="text-lg font-bold text-white">AI Interview</h4>
+                <p class="text-gray-400 text-sm">Record response for Whisper and linguistic checks.</p>
+            </div>
+            <!-- Arrow -->
+            <div class="hidden md:block absolute -right-7 top-14">
+                <i data-lucide="arrow-right" class="w-6 h-6 text-gray-500"></i>
+            </div>
+        </div>
+        
+        <!-- Step 4 -->
+        <div class="flex flex-col items-center space-y-6 relative">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-gradient-to-br from-warning/30 to-warning/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
+                <div class="relative bg-gradient-to-br from-warning/25 to-warning/10 w-28 h-28 rounded-3xl border-2 border-warning/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-2xl shadow-warning/20 mx-auto">
+                    <i data-lucide="users" class="w-14 h-14 text-warning"></i>
+                </div>
+            </div>
+            <div class="text-center space-y-2">
+                <h4 class="text-lg font-bold text-white">HR Review</h4>
+                <p class="text-gray-400 text-sm">Override decisions and audit changes via dashboard.</p>
+            </div>
+            <!-- Arrow -->
+            <div class="hidden md:block absolute -right-7 top-14">
+                <i data-lucide="arrow-right" class="w-6 h-6 text-gray-500"></i>
+            </div>
+        </div>
+        
+        <!-- Step 5 -->
+        <div class="flex flex-col items-center space-y-6">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-purple-500/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
+                <div class="relative bg-gradient-to-br from-purple-500/25 to-purple-500/10 w-28 h-28 rounded-3xl border-2 border-purple-500/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-2xl shadow-purple-500/20 mx-auto">
+                    <i data-lucide="award" class="w-14 h-14 text-purple-400"></i>
+                </div>
+            </div>
+            <div class="text-center space-y-2">
+                <h4 class="text-lg font-bold text-white">Offer Letter</h4>
+                <p class="text-gray-400 text-sm">Download your formal PDF offer sheet.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
